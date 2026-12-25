@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Examenele mele</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Îți notezi examenele și vezi câte zile mai ai, cum arată sesiunea, ce note ai și ce mai e de învățat. Fără cont, totul rămâne pe dispozitivul tău.">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Examene">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* Four tabs, one set of exams, several interfaces (see "Interfețe" below). In the original one, each tab has its own look. */
+:root{color-scheme:light;--big:'Schibsted Grotesk',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;background:var(--bg);color:var(--ink);font:16px/1.4 var(--txt);overflow:hidden}
+[data-skin=original][data-tab=zile]{color-scheme:dark;--bg:#0B0B0C;--ink:#F5F5F2;--dim:#A6A6AB;--line:#2C2C30;--acc:#FF8A3D;--on:#0B0B0C;--txt:'Sofia Sans',sans-serif}
+[data-skin=original][data-tab=drum]{--bg:#EDF1F7;--ink:#14213D;--dim:#4C5A78;--line:#C5D0E2;--acc:#1F4BD8;--on:#fff;--txt:'Schibsted Grotesk',sans-serif}
+[data-skin=original][data-tab=note]{--bar:#14503C;--bg:#F3F7F3;--ink:#16241E;--dim:#4A5F55;--line:#B9CDC2;--acc:#14503C;--on:#fff;--txt:'Asap Condensed',sans-serif}
+[data-skin=original][data-tab=plan]{--bg:#fff;--ink:#1A1626;--dim:#5A5468;--line:#DCD9E2;--acc:#1A1626;--on:#fff;--txt:'Bricolage Grotesque',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+h1,h2,p{margin:0}h1,h2{font-family:var(--dsp,inherit)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{overflow:auto;overscroll-behavior:contain}
+.w{max-width:1040px;margin:auto;padding:22px max(20px,4vw) 28px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--br,22px);border:1.5px solid currentColor;font-weight:600;text-decoration:none;color:inherit}
+.btn.f{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.empty{min-height:60vh;display:grid;align-content:center;justify-items:start;gap:14px;font-size:18px}.empty h1{font-size:40px;line-height:1.05}.empty p{max-width:34em}
+[hidden]{display:none!important}
+.tip{border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:16px}
+.sm{font-size:15px;color:var(--dim)}
+.lk{min-height:44px;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ft{padding-top:0;text-align:center;font-size:14px;color:var(--dim)}
+.ft button{min-height:44px;padding:0 12px;color:var(--ink);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body data-tab="zile" data-skin="pick">
+
+<style>
+.zi :is(h1,h2){font:800 clamp(38px,11vw,54px)/1 'Sofia Sans Extra Condensed',sans-serif;color:var(--acc);margin-top:20px;overflow-wrap:anywhere}
+.num{display:flex;align-items:flex-end;gap:14px}
+.num b{font:800 clamp(190px,60vw,250px)/.78 'Sofia Sans Extra Condensed',sans-serif;letter-spacing:-4px;margin-left:-4px;padding-top:10px}
+.num b.s{font-size:clamp(130px,42vw,190px)}
+.num span{font:600 34px/1 'Sofia Sans Extra Condensed',sans-serif;color:var(--dim)}
+.zi .d{margin-top:8px;font-size:17px}.zi .d i{font-style:normal;color:var(--dim)}
+.zi .acts{margin-top:14px}
+.dots{margin:22px 0 8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));row-gap:4px;max-width:380px}
+.dots span{height:28px;display:grid;place-items:center}
+.dots i{width:9px;height:9px;border-radius:9px;background:#3A3A3F;font-style:normal}
+.dots i.r{background:#F5F5F2}
+.dots i.x{width:28px;height:28px;border-radius:28px;background:none;border:1.5px solid #8A8A90;font-size:14px;font-weight:600;display:grid;place-items:center}
+.dots i.o{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.rows button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}
+.rows button[aria-pressed=true]{color:var(--acc)}
+.rows b{flex:0 0 62px;white-space:nowrap;font:800 26px/1 'Sofia Sans Extra Condensed',sans-serif}
+.rows span{flex:1;font-size:17px;font-weight:500}.rows em{flex:none;font-style:normal;font-size:15px}
+.rows .u{color:var(--acc)}
+@media(min-width:760px){.zi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start}.rows{padding-top:8px}}
+</style>
+<main id="main"><div class="w empty"><p>Se încarcă…</p></div></main>
+
+<style>
+.dr{max-width:620px}
+.dr h1,.pl h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+.st{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px}
+.st>div:first-child{text-align:right;color:var(--dim);font-size:13px;line-height:1.3;align-self:center}
+.st>div:first-child b{display:block;color:var(--ink);font-size:26px;font-weight:800;line-height:1}
+.st>div:first-child:has(+.o){align-self:start;padding-top:12px}
+.st .tk{align-self:stretch!important}.tk span{display:block;height:22px;line-height:22px}.tk .we{color:var(--acc);font-weight:600}
+.gap{border-left:3px solid var(--g1,#8B9AB8);padding:8px 0 8px 14px;display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--g2,#3B4968)}
+.gap.l{border-left-style:dashed;min-height:72px}.gap b{color:var(--ink);font-weight:800}
+.ex{background:var(--card,#fff);border-radius:var(--r,12px);min-height:62px;overflow:hidden}
+.ex>button{display:block;width:100%;padding:10px 14px}
+.ex strong{display:block;font-size:18px;font-weight:800;line-height:1.25}.ex button span{font-size:14px}
+.ex.o{background:var(--oc,var(--acc));color:var(--oi,#fff)}
+.more{margin:0 14px;padding:10px 0 14px;border-top:1px solid var(--ol,#7E9AF0);font-size:14px}
+.more dl{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px 28px}.more dd{margin:0;font-size:17px;font-weight:800}.more p{margin-bottom:12px;white-space:pre-line;overflow-wrap:anywhere}
+.ex :focus-visible{outline-color:var(--oi,#fff);outline-offset:-3px}.ex:not(.o) :focus-visible{outline-color:var(--acc)}
+.und{margin-top:26px;display:grid;gap:8px}.und h2{font-size:17px;font-weight:800}
+.und button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border:1.5px dashed var(--g1,#7F8FAF);border-radius:var(--r,12px);font-weight:600}.und em{flex:none;font-style:normal;color:var(--acc);white-space:nowrap}
+</style>
+
+<style>
+.nh{background:var(--hd,#14503C);color:var(--hi,#fff)}.nh .w{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:16px}
+.nh h1{font-size:30px;font-weight:700;line-height:1.1}.nh p{color:var(--hm,#D2E4DA);margin-top:4px}
+.nh div div:last-child{text-align:right}.nh b{display:block;font:700 66px/.8 'Caveat',cursive;padding:6px 4px 0 0}
+.ng{display:grid;gap:26px;align-items:start}@media(min-width:760px){.ng{grid-template-columns:1fr 1fr;gap:48px}}
+.ng h2{font-size:20px;font-weight:700;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}
+th{text-align:left;font-weight:600;padding:0}thead th{font-size:14px;font-weight:500;color:var(--dim);padding-bottom:6px;border-bottom:2px solid var(--acc)}
+th:nth-child(2){width:27%}th:nth-child(3){width:20%;text-align:center}
+tbody th,tbody td{border-bottom:1px solid var(--line);padding:2px 0}
+tbody th small{display:block;font-size:14px;font-weight:400;color:var(--dim)}
+tbody th button{min-height:44px;width:100%;padding:5px 8px 5px 0;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+td .g{display:block;width:100%;height:44px;border-radius:6px;text-align:center;font:700 34px/40px 'Caveat',cursive;color:var(--gc,#1D3FA8)}
+td .g.n{color:var(--dim)}td .g[aria-pressed=true]{background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--gc,#1D3FA8)}
+#pad{background:var(--pad,#fff);border-top:1px solid var(--line);padding:12px max(20px,4vw) 14px;font-size:17px}
+#pad div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px;max-width:520px}
+#pad button{height:46px;text-align:center;border:1px solid var(--line2,#8FA89B);border-radius:6px;font-size:20px;font-weight:600}
+#pad button[aria-pressed=true]{background:var(--gc,#1D3FA8);border-color:var(--gc,#1D3FA8);color:var(--gi,#fff)}
+</style>
+
+<style>
+.pl h1{font-size:38px;line-height:1.02;letter-spacing:-1px}.pl>p{margin:10px 0 18px;font-size:17px}
+.cards{display:grid;gap:8px;align-items:start}@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.pl.w{padding-inline:max(12px,3vw)}.pl h1,.pl>p{padding-inline:10px}
+.card{background:var(--cb,var(--c));border-radius:26px;padding-bottom:16px;color:var(--ci,#1A1626)}
+.card>button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px 12px}
+.card>button span{flex:1;font-size:15px}.card>button strong{display:block;font-size:21px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.card>button b{font-size:26px;font-weight:800}
+.bar{display:flex;gap:4px;padding:0 18px}.bar i{flex:1;height:8px;border-radius:4px;border:1.5px solid var(--ci,#1A1626)}.bar i.y{background:var(--ci,#1A1626)}
+.tasks{padding:10px 8px 0 18px}
+.task{display:flex;align-items:center;gap:4px}.task label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px;cursor:pointer;overflow-wrap:anywhere}
+.task input{appearance:none;flex:0 0 26px;height:26px;margin:0;border:2px solid var(--ci,#1A1626);border-radius:8px;cursor:pointer}
+.task input:checked{background:var(--ci,#1A1626) var(--ck,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 11.5l4 4 7-8'/%3E%3C/svg%3E")) center/100%}
+.task input:checked+span{text-decoration:line-through}
+.x{width:44px;height:44px;display:grid;place-items:center}
+.card form{display:flex;gap:8px;margin:6px 10px 12px 0}.card form input{flex:1;min-height:44px;padding:0 14px;border:1.5px solid var(--ci,#1A1626);border-radius:14px;background:var(--fi,#ffffffb3);font-size:16px}.card form input::placeholder{color:var(--ph,#4A4458)}
+.card form .btn{border-radius:14px;background:var(--ci,#1A1626);color:var(--cx,#fff);border-color:var(--ci,#1A1626)}
+.tasks .ed{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+</style>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-top:1px solid var(--line);background:var(--bg);padding:6px max(8px,calc(50% - 280px)) max(6px,env(safe-area-inset-bottom))}
+nav a{display:grid;justify-items:center;gap:2px;min-height:50px;align-content:center;color:var(--dim);text-decoration:none;font-size:14px;font-weight:500}
+nav a[aria-current]{color:var(--acc);font-weight:700}
+nav button{justify-self:center;width:52px;height:52px;border-radius:26px;background:var(--acc);color:var(--on);display:grid;place-items:center}
+nav svg,.x svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<section id="pad" hidden></section>
+<nav aria-label="Taburi">
+<a href="#zile"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><path d="M11 6v5l3.2 2"/></svg>Zile</a>
+<a href="#drum"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 1.5v3.1M6 9.4v3.2M6 17.4v3.1"/><circle cx="6" cy="7" r="2.4"/><circle cx="6" cy="15" r="2.4"/><path d="M12 7h8M12 15h6"/></svg>Drum</a>
+<button type="button" id="add" aria-label="Adaugă un examen"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v16M3 11h16"/></svg></button>
+<a href="#note"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 3h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM8 8h6M8 12h4"/></svg>Note</a>
+<a href="#plan"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6l2 2 3-4M3 15l2 2 3-4M12 6h7M12 15h7"/></svg>Plan</a>
+</nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:94%;border-radius:22px 22px 0 0;background:var(--db,#fff);color:var(--di,#16181D);color-scheme:var(--dcs,light);font:16px/1.4 var(--df,'Schibsted Grotesk',sans-serif);--acc:var(--da,#16181D);--on:var(--dn,#fff)}
+@media(min-width:760px){dialog{margin:auto;border-radius:22px}}
+dialog::backdrop{background:#000a}
+.dt{padding:20px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:12px}.dt h2{font-size:24px;font-weight:800;line-height:1.1}.dt [disabled]{opacity:.45;cursor:default}
+#form{padding:20px 20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#form h2{font-size:24px;font-weight:800;line-height:1.1}
+#form h2,#form .full,#form fieldset{grid-column:1/-1}
+#form label:not(.ch){display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
+#form input:not([type=radio],[type=checkbox]),#form textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--dl,#777D8A);border-radius:10px;background:var(--dw,#fff);font-size:16px;font-weight:400}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-size:14px;font-weight:600;padding:0 0 4px}
+.ch{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--dl,#777D8A);border-radius:var(--br,22px);font-weight:600;cursor:pointer}
+.ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ch:has(:checked){background:var(--acc);border-color:var(--acc);color:var(--on)}.ch:has(:focus-visible){outline:2px solid #1F4BD8;outline-offset:2px}
+.end{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--db,#fff);padding:10px 0 max(18px,env(safe-area-inset-bottom))}.end .del{margin-left:auto;color:var(--dd,#B3261E)}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 32px);padding:6px 18px;min-height:48px;border-radius:14px;background:#16181D;color:#fff;border:1px solid #5A5F6B;font:15px/1.35 var(--df,'Schibsted Grotesk',sans-serif)}
+#toast[hidden]{display:none}#toast button{min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+</style>
+<style>
+/* ===== Interfețe. Each one sets the shared variables, then its own shapes. ===== */
+[data-skin]{background:var(--bg);color:var(--ink);font:16px/1.4 var(--txt)}
+.nt{white-space:pre-line;overflow-wrap:anywhere}
+.zi :is(h1,h2) span{overflow-wrap:anywhere}
+.bleed{margin:-22px calc(-1*max(20px,4vw)) 18px;position:relative;overflow:hidden}
+@media(min-width:760px){.bleed{margin:0 0 18px;border-radius:24px}}
+.rows .ic{flex:0 0 40px;height:44px;display:block}.rows span{overflow-wrap:anywhere}
+[data-skin=caiet] .zi .acts,[data-skin=luna] .zi .acts{margin-bottom:18px}
+.ft{display:grid;justify-items:center}.ft div{display:flex;flex-wrap:wrap;justify-content:center}
+
+/* --- Caiet: math paper, blue pen, red pen, tally marks --- */
+[data-skin=caiet]{color-scheme:light;--bg:#FDFDFB;--ink:#1B3C96;--dim:#4F5B75;--line:#8FAEDB;--acc:#C42B26;--on:#fff;--txt:'Patrick Hand',cursive;--dsp:'Caveat',cursive;
+--card:#FDFDFB;--g1:#1B3C96;--g2:#4F5B75;--oc:#FFF1A1;--oi:#1B3C96;--ol:#8FAEDB;--hd:#1B3C96;--hi:#fff;--hm:#DCE6F9;--gc:#C42B26;--pad:#FDFDFB;--line2:#1B3C96;--ci:#1B3C96;--cb:#FDFDFB;--fi:#fff;--ph:#4F5B75;
+--db:#FDFDFB;--di:#1B3C96;--da:#1B3C96;--dl:#1B3C96;--df:'Patrick Hand',cursive;--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23C42B26' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M4 12c2 1 3 3 4 6 3-8 6-12 11-16'/%3E%3C/svg%3E");--hand:255px 18px 225px 18px/18px 225px 18px 255px;--br:var(--hand);--r:var(--hand)}
+body[data-skin=caiet] main{background:linear-gradient(#CBDDF2 1px,transparent 1px) 0 0/24px 24px local,linear-gradient(90deg,#CBDDF2 1px,transparent 1px) 0 0/24px 24px local,#FDFDFB}
+[data-skin=caiet].pv{background:linear-gradient(#BFD5EE 2px,transparent 2px) 0 0/30px 30px,linear-gradient(90deg,#BFD5EE 2px,transparent 2px) 0 0/30px 30px,#FDFDFB}
+[data-skin=caiet] .num{align-items:center;gap:6px}
+[data-skin=caiet] .num b{position:relative;font:700 clamp(150px,46vw,200px)/.8 'Caveat',cursive;letter-spacing:-6px;margin:0;padding:16px 42px 30px 20px;color:var(--ink)}
+[data-skin=caiet] .num b.s{font-size:clamp(100px,30vw,130px)}
+.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#C42B26;stroke-width:3.4;stroke-linecap:round;overflow:visible}.ring path{vector-effect:non-scaling-stroke}
+[data-skin=caiet] .num span{font:700 36px/.95 'Caveat',cursive;color:var(--dim)}
+[data-skin=caiet] .zi :is(h1,h2){font:700 clamp(42px,12vw,58px)/1 'Caveat',cursive;color:var(--ink);margin-top:14px}
+[data-skin=caiet] .zi :is(h1,h2) span{background:linear-gradient(transparent 52%,#FFE45C 52% 88%,transparent 88%);padding:0 6px 0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-skin=caiet] .d{font-size:20px;line-height:1.3}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 12px}.tally svg{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
+[data-skin=caiet] .rows button{border-top:0;border-bottom:2px solid var(--ink)}
+[data-skin=caiet] .rows b{font:700 30px/1 'Caveat',cursive;flex-basis:70px}[data-skin=caiet] .rows span{font-size:20px}[data-skin=caiet] .rows em{font-size:18px}
+[data-skin=caiet] .dr h1,[data-skin=caiet] .pl h1,[data-skin=caiet] .nh h1,[data-skin=caiet] .empty h1{font-size:46px;font-weight:700;letter-spacing:0;line-height:.95}
+[data-skin=caiet] .ex{border:2px solid var(--ink)}[data-skin=caiet] .ex strong{font:700 28px/1.05 'Caveat',cursive}[data-skin=caiet] .st>div:first-child b{font:700 34px/.9 'Caveat',cursive}
+[data-skin=caiet] .gap,[data-skin=caiet] .ex button span{font-size:17px}
+[data-skin=caiet] .ng h2,[data-skin=caiet] .und h2{font-size:32px;line-height:1}[data-skin=caiet] table{font-size:19px}[data-skin=caiet] thead th{border-color:var(--ink);font-size:16px}
+[data-skin=caiet] td .g:not(.n){font-size:36px;box-shadow:0 0 0 2.5px #C42B26;border-radius:50%;width:48px;margin:0 auto}[data-skin=caiet] td .g[aria-pressed=true]{background:#FFF1A1}
+[data-skin=caiet] .card{border:2px solid var(--ink);border-radius:var(--hand)}[data-skin=caiet] .card>button strong{font:700 32px/1 'Caveat',cursive}[data-skin=caiet] .card>button b{font:700 34px/1 'Caveat',cursive;color:#C42B26}
+[data-skin=caiet] .card>button span,[data-skin=caiet] .task label{font-size:19px}[data-skin=caiet] .task input{border-radius:3px;border-color:var(--ink);background-color:#fff!important}
+[data-skin=caiet] .bar i{border-radius:0;height:10px}[data-skin=caiet] .bar i.y{background:repeating-linear-gradient(115deg,#1B3C96 0 2.5px,#fff 2.5px 5px)}
+[data-skin=caiet] nav{border-top:2px solid var(--ink)}[data-skin=caiet] nav a{font-size:17px}
+[data-skin=caiet] dialog,[data-skin=caiet] #pad{font-size:19px}[data-skin=caiet] #form label:not(.ch),[data-skin=caiet] legend{font-size:18px}[data-skin=caiet] #form input,[data-skin=caiet] #form textarea,[data-skin=caiet] .card form input{font-size:19px!important}[data-skin=caiet] dialog h2{font:700 38px/1 'Caveat',cursive!important}[data-skin=caiet] .ft,[data-skin=caiet] .sm{font-size:17px}[data-skin=caiet] .ft button,[data-skin=caiet] .lk{font-size:19px}[data-skin=caiet] #pad button{font:700 28px/1 'Caveat',cursive;border-width:2px}
+
+/* --- Gară: departures board, split-flap digits, tickets --- */
+[data-skin=gara]{color-scheme:dark;--bg:#0B3381;--ink:#fff;--dim:#C3D2F2;--line:#3F66B4;--acc:#FFD21F;--on:#0A1D45;--txt:'Barlow',sans-serif;--dsp:'Barlow Condensed',sans-serif;
+--card:#08245C;--g1:#FFD21F;--g2:#C3D2F2;--oc:#FFD21F;--oi:#0A1D45;--ol:#0A1D4566;--hd:#FFD21F;--hi:#0A1D45;--hm:#332B00;--gc:#FFD21F;--gi:#0A1D45;--pad:#08245C;--line2:#7C9ADB;--ci:#0A1D45;--cb:#FFF8DF;--fi:#fff;--ph:#555B6B;
+--df:'Barlow',sans-serif;--da:#0B3381;--br:6px;--r:6px;--bar:#0B3381}
+[data-skin=gara] .lab{font:600 22px/1 var(--dsp);color:var(--acc)}
+.flaps{display:flex;align-items:flex-end;gap:7px;margin:12px 0 0}
+.flaps i{flex:0 0 auto;width:clamp(104px,30vw,126px);height:clamp(148px,43vw,178px);display:grid;place-items:center;font:700 clamp(142px,42vw,174px)/1 'Barlow Condensed',sans-serif;border-radius:10px;color:#fff;position:relative;background:linear-gradient(#0A1226 0 50%,#131F3C 50%);box-shadow:0 5px 0 #061A45}
+.flaps i::after{content:'';position:absolute;inset:calc(50% - 2px) 0 auto;height:4px;background:#0B3381}
+.flaps i.w3{width:auto;padding:0 18px;font-size:clamp(110px,33vw,140px)}
+.flaps.f i{width:clamp(54px,15.5vw,64px);height:clamp(78px,22vw,92px);font-size:clamp(66px,19vw,80px);border-radius:7px}.flaps.t i{width:clamp(76px,22vw,96px);font-size:clamp(108px,32vw,132px)}
+.flaps span{font:600 34px/1 'Barlow Condensed',sans-serif;color:var(--dim);padding:0 0 10px 6px}
+[data-skin=gara] .zi :is(h1,h2){font:700 clamp(40px,11.5vw,56px)/.98 var(--dsp);color:#fff;margin-top:22px}
+.route{list-style:none;margin:26px 0 20px;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:420px}
+.route li{position:relative;text-align:center;font:600 17px/1 'Barlow Condensed',sans-serif;color:var(--dim);padding-top:30px}
+.route li::before{content:'';position:absolute;top:9px;left:-50%;width:100%;height:6px;background:var(--acc)}.route li:first-child::before{display:none}
+.route li i{z-index:1;position:absolute;top:2px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--acc)}
+.route li.now i{border-color:#fff;background:#0B3381}.route li.on{color:#fff}.route li.on i{background:#E4002B;border-color:#fff}
+[data-skin=gara] .rows{display:grid;gap:4px}[data-skin=gara] .rows button{border:0;background:#08245C;padding:6px 14px;border-radius:4px}
+[data-skin=gara] .rows b{font:700 25px/1 var(--dsp);color:var(--acc)}[data-skin=gara] .rows span{font-weight:600}[data-skin=gara] .rows button[aria-pressed=true]{background:#FFD21F;color:#0A1D45}[data-skin=gara] .rows button[aria-pressed=true] b{color:#0A1D45}
+[data-skin=gara] .dr h1,[data-skin=gara] .pl h1,[data-skin=gara] .nh h1,[data-skin=gara] .empty h1{font-size:44px;font-weight:700;letter-spacing:0;line-height:.98}
+[data-skin=gara] .gap{border-left-width:6px}[data-skin=gara] .ex strong{font:700 25px/1.05 var(--dsp)}[data-skin=gara] .st>div:first-child b{font:700 32px/.95 var(--dsp)}
+[data-skin=gara] .nh b{font:700 76px/.75 var(--dsp);padding:0}[data-skin=gara] td .g{font:700 30px/42px var(--dsp)}[data-skin=gara] .ng h2{font-size:27px;color:var(--acc)}
+[data-skin=gara] .card{border-radius:8px}[data-skin=gara] .card>button{position:relative;border-bottom:3px dashed #0A1D4559;margin-bottom:14px;padding-bottom:14px}
+[data-skin=gara] .card>button::before,[data-skin=gara] .card>button::after{content:'';position:absolute;bottom:-12px;width:22px;height:22px;border-radius:50%;background:#0B3381}
+[data-skin=gara] .card>button::before{left:-11px}[data-skin=gara] .card>button::after{right:-11px}
+[data-skin=gara] .card>button strong{font:700 28px/1 var(--dsp)}[data-skin=gara] .card>button b{font:700 34px/1 var(--dsp)}[data-skin=gara] .bar i{border-radius:0;height:10px}
+[data-skin=gara] nav{--bg:#061A45;border-top:0}
+
+/* --- Joc: four-tone LCD, pixels, a boss at the end --- */
+[data-skin=joc]{color-scheme:light;--bg:#9BBC0F;--ink:#0F380F;--dim:#173F17;--line:#306230;--acc:#0F380F;--on:#C3DA3C;--txt:'Jersey 10',monospace;--dsp:'Jersey 10',monospace;
+--card:#8BAC0F;--g1:#0F380F;--g2:#0F380F;--oc:#0F380F;--oi:#C3DA3C;--ol:#306230;--hd:#0F380F;--hi:#C3DA3C;--hm:#9BBC0F;--gc:#0F380F;--gi:#C3DA3C;--pad:#8BAC0F;--line2:#0F380F;--ci:#0F380F;--cb:#8BAC0F;--cx:#C3DA3C;--fi:#C3DA3C;--ph:#173F17;
+--db:#9BBC0F;--di:#0F380F;--da:#0F380F;--dn:#C3DA3C;--dl:#0F380F;--dw:#C3DA3C;--dd:#0F380F;--df:'Jersey 10',monospace;--br:0;--r:0;
+--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges' fill='%23C3DA3C'%3E%3Cpath d='M2 5h1v1h1v1h1v1h1V7h1V6h1V5h1V4h1V3H9v1H8v1H7v1H6v1H5V6H4V5H2z'/%3E%3C/svg%3E")}
+body[data-skin=joc] main,.pv[data-skin=joc]{background:linear-gradient(#0F380F0F 1px,transparent 1px) 0 0/4px 4px local,linear-gradient(90deg,#0F380F0F 1px,transparent 1px) 0 0/4px 4px local,#9BBC0F}
+[data-skin=joc] .hud{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:24px}
+.hp{display:flex;gap:3px}.hp i{width:10px;height:16px;border:2px solid #0F380F}.hp i.y{background:#0F380F}
+.scene{display:block;width:100%;height:auto;margin:12px 0 4px;shape-rendering:crispEdges}
+@keyframes hop{50%{transform:translateY(-1px)}}.scene .hop{animation:hop 1s steps(1) infinite}.scene .hop.b{animation-duration:1.4s}
+[data-skin=joc] .num b{font:400 clamp(210px,64vw,260px)/.62 var(--dsp);letter-spacing:0;margin:0;padding:14px 0 4px}[data-skin=joc] .num b.s{font-size:clamp(130px,40vw,164px)}
+[data-skin=joc] .num span{font:400 37px/.9 var(--dsp);color:var(--ink)}
+[data-skin=joc] .zi :is(h1,h2){font:400 clamp(50px,14vw,64px)/.86 var(--dsp);color:var(--ink);margin-top:14px}
+[data-skin=joc] .btn{border-width:4px;font-weight:600}
+[data-skin=joc] .rows{margin-top:22px;border:4px solid #0F380F;background:#8BAC0F;padding:4px}
+[data-skin=joc] .rows button{border:0;padding:6px 7px;min-height:52px;gap:8px}[data-skin=joc] .rows button::before{content:'';flex:0 0 12px;height:16px}
+[data-skin=joc] .rows button[aria-pressed=true]{background:#0F380F;color:#C3DA3C}[data-skin=joc] .rows button[aria-pressed=true]::before{background:#C3DA3C;clip-path:polygon(0 0,33% 0,33% 25%,66% 25%,66% 38%,100% 38%,100% 62%,66% 62%,66% 75%,33% 75%,33% 100%,0 100%)}
+[data-skin=joc] .rows b{font:400 27px/1 var(--dsp);flex-basis:60px}[data-skin=joc] .rows .u{font-size:20px}[data-skin=joc] .rows .u{color:inherit;text-decoration:underline}
+[data-skin=joc] .dr h1,[data-skin=joc] .pl h1,[data-skin=joc] .nh h1,[data-skin=joc] .empty h1{font-size:50px;letter-spacing:0;line-height:.88}
+[data-skin=joc] .ex,[data-skin=joc] .card{border:4px solid #0F380F;border-radius:0}[data-skin=joc] .ex strong,[data-skin=joc] .card>button strong{font-size:30px;line-height:1}[data-skin=joc] .card>button b{font-size:36px}
+[data-skin=joc] .gap{border-left:6px dotted #0F380F}[data-skin=joc] .nh b{font:400 88px/.7 var(--dsp);padding:0}[data-skin=joc] td .g{font:400 36px/40px var(--dsp)}[data-skin=joc] td,[data-skin=joc] tbody th{border-bottom:2px dashed #306230}
+[data-skin=joc] .bar i{height:16px;border:2px solid #0F380F;border-radius:0}[data-skin=joc] .task input{border:3px solid #0F380F;border-radius:0}[data-skin=joc] .card form input,[data-skin=joc] .card form .btn{border-radius:0}
+[data-skin=joc] #pad button,[data-skin=joc] .ch,[data-skin=joc] #form input:not([type=radio],[type=checkbox]),[data-skin=joc] #form textarea{border-width:3px;border-radius:0}[data-skin=joc] dialog{border:4px solid #0F380F;border-radius:0}
+[data-skin=joc]{font-size:21px}[data-skin=joc] .d,[data-skin=joc] .rows span,[data-skin=joc] table,[data-skin=joc] .pl>p,[data-skin=joc] .task label,[data-skin=joc] .more dd,[data-skin=joc] #pad,[data-skin=joc] .empty{font-size:23px;line-height:1.15}
+[data-skin=joc] .rows em,[data-skin=joc] .gap,[data-skin=joc] .nh p,[data-skin=joc] .card>button span,[data-skin=joc] #toast,[data-skin=joc] .sm,[data-skin=joc] .ex button span,[data-skin=joc] .more,[data-skin=joc] thead th,[data-skin=joc] tbody th small,[data-skin=joc] nav a,[data-skin=joc] #form label:not(.ch),[data-skin=joc] legend,[data-skin=joc] .ft{font-size:20px;line-height:1.1}
+[data-skin=joc] .st>div:first-child{font-size:18px}[data-skin=joc] .st>div:first-child b{font-size:32px}[data-skin=joc] .ng h2,[data-skin=joc] .und h2{font-size:31px}[data-skin=joc] dialog{font-size:21px}[data-skin=joc] dialog h2{font-size:36px!important;font-weight:400}[data-skin=joc] #pad button{font-size:29px}
+[data-skin=joc] #form input,[data-skin=joc] #form textarea,[data-skin=joc] .card form input,[data-skin=joc] .btn,[data-skin=joc] .ch,[data-skin=joc] .ft button,[data-skin=joc] .lk,[data-skin=joc] .tip{font-size:22px!important}[data-skin=joc] b,[data-skin=joc] strong,[data-skin=joc] h1,[data-skin=joc] h2,[data-skin=joc] .btn,[data-skin=joc] th,[data-skin=joc] button,[data-skin=joc] dd,[data-skin=joc] nav a,[data-skin=joc] .st span{font-weight:400!important}
+[data-skin=joc] nav{--bg:#8BAC0F;border-top:4px solid #0F380F}[data-skin=joc] nav svg{shape-rendering:crispEdges;stroke-width:2.6;stroke-linecap:butt;stroke-linejoin:miter}[data-skin=joc] nav button{border-radius:0}[data-skin=joc] nav a[aria-current]{background:#0F380F;color:#C3DA3C}
+
+/* --- Grădină: a windowsill, and a plant that grows with every ticked task --- */
+[data-skin=gradina]{color-scheme:light;--bg:#E4F5D0;--ink:#123A22;--dim:#3A5B44;--line:#A5CC8F;--acc:#17703A;--on:#fff;--txt:'Baloo 2',sans-serif;--dsp:'Baloo 2',sans-serif;
+--g1:#2E9B4F;--g2:#3A5B44;--ol:#5FAF7C;--hd:#17703A;--hm:#D3F0D9;--gc:#B93E0B;--line2:#7FAF6D;--ci:#123A22;--fi:#ffffffcc;--ph:#3A5B44;--di:#123A22;--da:#17703A;--dl:#6A9672;--df:'Baloo 2',sans-serif;--br:16px;--r:18px;--bar:#E4F5D0}
+[data-skin=gradina][data-tab=zile]{--bar:#FFD25E}
+.wall{background:radial-gradient(circle at 70% 58%,#FFE9A8 0 128px,transparent 129px),#FFD25E;height:300px}
+.wall::after{content:'';position:absolute;inset:auto 0 0;height:26px;background:#fff;box-shadow:inset 0 -7px 0 #E9DCC0}
+.wall svg{position:absolute;right:max(2px,calc(30% - 118px));bottom:12px;width:236px;height:268px;z-index:1;overflow:visible}
+@keyframes sway{50%{transform:rotate(2deg)}}.wall .sway{transform-origin:100px 150px;animation:sway 5s ease-in-out infinite}
+[data-skin=gradina] .num{position:absolute;left:max(20px,4vw);top:26px;display:block;z-index:2}
+[data-skin=gradina] .num b{font:800 clamp(130px,40vw,164px)/.72 var(--dsp);letter-spacing:-6px;margin:0 0 0 -4px;padding:22px 0 18px;color:var(--ink);display:block}[data-skin=gradina] .num b.s{font-size:88px;letter-spacing:-3px}
+[data-skin=gradina] .num span{font:700 24px/1.05 var(--dsp);color:var(--ink);display:block}
+[data-skin=gradina] .zi :is(h1,h2){font:800 clamp(34px,9.6vw,44px)/1.02 var(--dsp);color:var(--ink);margin-top:0}
+[data-skin=gradina] .zi .acts{margin-bottom:18px}[data-skin=gradina] .rows b{font:700 19px/1 var(--dsp);flex-basis:52px}[data-skin=gradina] .rows span{font-weight:600}[data-skin=gradina] .rows .ic{flex-basis:34px}
+[data-skin=gradina] .gap{border-left:5px solid #2E9B4F}[data-skin=gradina] .gap.l{border-left-style:solid}
+[data-skin=gradina] .gap::before{content:'';flex:0 0 26px;height:16px;margin:0 10px 0 -16px;background:#2E9B4F;border-radius:0 100% 0 100%}
+[data-skin=gradina] .nh b{font:800 64px/.8 var(--dsp)}[data-skin=gradina] td .g{font:800 25px/42px var(--dsp)}
+
+/* --- Lună: the moon fills up until exam day --- */
+[data-skin=luna]{color-scheme:dark;--bg:#0C1A2C;--ink:#EDF2F8;--dim:#AABBD0;--line:#2A4160;--acc:#F5EBCB;--on:#0C1A2C;--txt:'Figtree',sans-serif;--dsp:'Forum',serif;
+--card:#13263E;--g1:#5C7698;--g2:#AABBD0;--oc:#F5EBCB;--oi:#0C1A2C;--ol:#B9AE8B;--hd:#13263E;--hi:#F5EBCB;--hm:#AABBD0;--gc:#F5EBCB;--gi:#0C1A2C;--pad:#13263E;--line2:#5C7698;--ci:#EDF2F8;--cb:#13263E;--cx:#0C1A2C;--fi:#0C1A2C;--ph:#AABBD0;
+--db:#13263E;--di:#EDF2F8;--da:#F5EBCB;--dn:#0C1A2C;--dl:#5C7698;--dw:#0C1A2C;--dd:#FFA79E;--dcs:dark;--df:'Figtree',sans-serif;--r:14px;
+--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%230C1A2C' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 11.5l4 4 7-8'/%3E%3C/svg%3E")}
+.sky{height:330px}.sky .moon{position:absolute;right:-34px;top:-14px;width:300px;height:300px}.sky .stars{position:absolute;inset:0;width:100%;height:100%}
+@keyframes blink{50%{opacity:.35}}.sky .stars circle:nth-child(3n){animation:blink 4s ease-in-out infinite}
+[data-skin=luna] .num{position:absolute;left:max(20px,4vw);bottom:0;align-items:flex-end;gap:10px}
+[data-skin=luna] .num b{font:400 clamp(170px,52vw,216px)/.72 var(--dsp);letter-spacing:-6px;margin:0 0 0 -8px;padding:20px 0 14px;color:#EDF2F8;text-shadow:0 0 26px #0C1A2C,0 0 8px #0C1A2C}[data-skin=luna] .num b.s{font-size:clamp(110px,33vw,140px);letter-spacing:-2px}
+[data-skin=luna] .num span{font:400 29px/1.05 var(--dsp);color:var(--acc);padding-bottom:12px}
+[data-skin=luna] .zi :is(h1,h2){font:400 clamp(38px,10.8vw,52px)/1 var(--dsp);color:var(--acc);margin-top:0}
+.cons{display:block;width:100%;max-width:420px;margin:22px 0 14px;overflow:visible}.cons path{fill:none;stroke:#5C7698;stroke-width:1.4}.cons circle{fill:#AABBD0}.cons .on{fill:#F5EBCB}.cons text{fill:#AABBD0;font:500 13px 'Figtree',sans-serif;text-anchor:middle}
+[data-skin=luna] .rows .ic{flex-basis:34px}[data-skin=luna] .rows b{font:400 23px/1 var(--dsp)}
+[data-skin=luna] .dr h1,[data-skin=luna] .pl h1,[data-skin=luna] .nh h1,[data-skin=luna] .empty h1{font-size:42px;font-weight:400;letter-spacing:0;line-height:1}
+[data-skin=luna] .ex{border:1px solid #2A4160}[data-skin=luna] .ex strong,[data-skin=luna] .card>button strong{font:400 25px/1.1 var(--dsp)}[data-skin=luna] .st>div:first-child b{font:400 31px/1 var(--dsp)}
+[data-skin=luna] .gap{border-left:2px dotted #5C7698}[data-skin=luna] .ng h2{font-size:27px;font-weight:400}[data-skin=luna] .nh b{font:400 78px/.75 var(--dsp);padding:0}[data-skin=luna] td .g{font:400 30px/42px var(--dsp)}
+[data-skin=luna] .card{border:1px solid #2A4160;border-radius:20px}[data-skin=luna] .card>button b{font:400 30px/1 var(--dsp);color:var(--acc)}[data-skin=luna] .bar i{height:10px;border-radius:50%;flex:0 0 10px;border-color:var(--acc)}[data-skin=luna] .bar i.y{background:var(--acc)}[data-skin=luna] .bar{gap:7px;flex-wrap:wrap}
+[data-skin=luna] nav{--bg:#091423}
+
+/* --- Afiș: every exam is a gig poster --- */
+[data-skin=afis]{color-scheme:light;--bg:#fff;--ink:#0A0A0A;--dim:#444;--line:#0A0A0A;--acc:#0A0A0A;--on:#FFD60A;--txt:'Archivo',sans-serif;--dsp:'Anton',sans-serif;
+--g1:#0A0A0A;--g2:#0A0A0A;--oc:#FFD60A;--oi:#0A0A0A;--ol:#0A0A0A;--hd:#FF4B33;--hi:#0A0A0A;--hm:#0A0A0A;--gc:#0A0A0A;--gi:#FFD60A;--pad:#FFD60A;--line2:#0A0A0A;--ci:#0A0A0A;--ph:#444;
+--di:#0A0A0A;--da:#0A0A0A;--dn:#FFD60A;--dl:#0A0A0A;--df:'Archivo',sans-serif;--br:0;--r:0;--bar:#0A0A0A}
+[data-skin=afis] dialog h2,[data-skin=luna] dialog h2{font-weight:400!important;font-size:30px!important}[data-skin=afis] dialog{border-radius:0}
+.poster{container-type:inline-size;background:var(--p,#FF4B33);color:#0A0A0A;padding:26px max(20px,4vw) 44px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),94% 100%,86% calc(100% - 12px),77% calc(100% - 2px),68% calc(100% - 14px),59% calc(100% - 3px),49% calc(100% - 15px),40% calc(100% - 1px),31% calc(100% - 13px),22% calc(100% - 2px),13% calc(100% - 15px),6% calc(100% - 4px),0 calc(100% - 12px))}
+.poster .pd{font:400 clamp(62px,20.5cqw,104px)/.95 'Anton',sans-serif;text-transform:uppercase}
+.poster .pd span{display:block;font:700 19px/1.2 'Archivo',sans-serif;text-transform:none;margin-top:8px}
+[data-skin=afis] .poster :is(h1,h2){font:400 min(118px,calc(182cqw/var(--len)))/1.06 'Anton',sans-serif;text-transform:uppercase;color:#0A0A0A;margin:16px 0 0;border-top:6px solid #0A0A0A;padding-top:12px;overflow-wrap:normal}
+.poster .wh{font-weight:700;font-size:18px;margin-top:10px}
+.burst{position:absolute;right:12px;top:14px;width:122px;height:122px;background:#0A0A0A;color:#fff;display:grid;place-content:center;text-align:center;transform:rotate(9deg);font:400 58px/.9 'Anton',sans-serif;clip-path:polygon(50% 0,59% 13%,72% 5%,76% 20%,91% 18%,88% 33%,100% 40%,91% 50%,100% 60%,88% 67%,91% 82%,76% 80%,72% 95%,59% 87%,50% 100%,41% 87%,28% 95%,24% 80%,9% 82%,12% 67%,0 60%,9% 50%,0 40%,12% 33%,9% 18%,24% 20%,28% 5%,41% 13%)}
+.burst small{display:block;font:800 16px/1.1 'Archivo',sans-serif}
+[data-skin=afis] .btn{border-width:3px;font-weight:800}
+[data-skin=afis] .rows{margin-top:20px;border-bottom:4px solid #0A0A0A}[data-skin=afis] .rows button{border-top:4px solid #0A0A0A;min-height:64px}[data-skin=afis] .rows b{font:400 27px/1 var(--dsp);text-transform:uppercase;flex-basis:78px}[data-skin=afis] .rows span{font-weight:800;font-size:18px}[data-skin=afis] .rows em{font-weight:600}
+[data-skin=afis] .rows button[aria-pressed=true]{color:inherit;background:linear-gradient(var(--p),var(--p)) 0/8px 100% no-repeat;padding-left:18px}[data-skin=afis] .rows .u{color:inherit;text-decoration:underline;text-underline-offset:3px}
+[data-skin=afis] .dr h1,[data-skin=afis] .pl h1,[data-skin=afis] .nh h1,[data-skin=afis] .empty h1{font-size:46px;font-weight:400;letter-spacing:0;line-height:1.05;text-transform:uppercase}
+[data-skin=afis] .ex,[data-skin=afis] .card{border:3px solid #0A0A0A;border-radius:0;box-shadow:5px 5px 0 #0A0A0A;overflow:visible;margin-bottom:5px}[data-skin=afis] .ex strong{font:400 25px/1.1 var(--dsp);text-transform:uppercase}[data-skin=afis] .st>div:first-child b{font:400 32px/1 var(--dsp)}
+[data-skin=afis] .gap{border-left-width:6px;font-weight:500}[data-skin=afis] .ng h2{font:400 28px/1.1 var(--dsp);text-transform:uppercase}[data-skin=afis] .nh b{font:400 72px/.9 var(--dsp);padding:0}[data-skin=afis] .nh p{font-weight:600}[data-skin=afis] td .g{font:400 27px/42px var(--dsp);border-radius:0}
+[data-skin=afis] .cards{gap:14px}[data-skin=afis] .card>button strong{font:400 27px/1.1 var(--dsp);text-transform:uppercase}[data-skin=afis] .card>button b{font:400 32px/1 var(--dsp)}[data-skin=afis] .bar i{border-radius:0;height:12px;border-width:2px}[data-skin=afis] .task input,[data-skin=afis] .card form input,[data-skin=afis] .card form .btn,[data-skin=afis] #pad button{border-radius:0}
+[data-skin=afis] nav{--bg:#0A0A0A;--dim:#fff;--acc:#FFD60A;--on:#0A0A0A;border-top:0}
+
+/* --- The page where you choose --- */
+[data-skin=pick]{color-scheme:dark;--bg:#17181C;--ink:#fff;--dim:#B9BBC4;--line:#3A3C45;--acc:#fff;--on:#17181C;--txt:'Schibsted Grotesk',sans-serif}
+.pk h1{font-size:34px;font-weight:800;letter-spacing:-.8px;line-height:1.05}.pk>p{margin:8px 0 20px;color:var(--dim);font-size:17px}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}@media(min-width:760px){.pg{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}}
+.pt{position:relative}.pt button{display:block;width:100%}.pt button::after{content:'';position:absolute;inset:0;border-radius:18px}.pt button:focus-visible{outline:0}.pt button:focus-visible::after{outline:3px solid #fff;outline-offset:4px}.pt strong{display:block;font-size:19px;font-weight:800;margin-top:9px;line-height:1.2}.pt small{display:block;font-size:14px;color:var(--dim);line-height:1.3}
+.pvb{display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative;border:2px solid #3A3C45}.pt.on .pvb{border-color:#fff;box-shadow:0 0 0 3px #fff}
+.pv{position:absolute;top:0;left:0;width:390px;height:520px;transform:scale(var(--k,.42));transform-origin:0 0;overflow:hidden;pointer-events:none;--vw:3.9px}
+.mix{position:absolute;inset:0;background:linear-gradient(112deg,#FDFDFB 0 14.3%,#0C1A2C 0 28.6%,#9BBC0F 0 42.9%,#FFD25E 0 57.1%,#0B0B0C 0 71.4%,#0B3381 0 85.7%,#FF4B33 0)}
+.pv .zi{display:block;padding:22px 20px}.pv .bleed{margin:-22px -20px 18px;border-radius:0}
+</style>
+<dialog id="sheet" aria-labelledby="f-title"><form id="form" novalidate>
+<h2 id="f-title">Examen nou</h2>
+<label class="full">Materia<input id="f-name" autocomplete="off" maxlength="80"></label>
+<fieldset><legend>Cum se dă</legend>
+<label class="ch"><input type="radio" name="kind" id="f-k0" value="Examen" checked>Examen</label>
+<label class="ch"><input type="radio" name="kind" id="f-k1" value="Distribuită">Distribuită</label>
+<label class="ch"><input type="radio" name="kind" id="f-k2" value="Verificare pe parcurs">Verificare pe parcurs</label>
+<label class="ch"><input type="radio" name="kind" id="f-k3" value="Proiect">Proiect</label>
+</fieldset>
+<label>Data<input id="f-date" type="date"></label>
+<label>Ora<input id="f-time" type="time"></label>
+<label>Sala<input id="f-room" autocomplete="off" maxlength="40"></label>
+<label>Credite<input id="f-cred" inputmode="numeric" autocomplete="off" maxlength="2"></label>
+<label class="full">Profesorul<input id="f-prof" autocomplete="off" maxlength="80"></label>
+<label class="full">Notițe<textarea id="f-notes" rows="3" maxlength="2000"></textarea></label>
+<div class="full"><label class="ch"><input type="checkbox" id="f-past">L-am dat deja</label> <label class="ch"><input type="checkbox" id="f-rest">E restanță</label></div>
+<div class="full end"><button class="btn f" id="f-save">Salvează</button><button type="button" class="btn" id="f-cancel">Renunță</button><button type="button" class="btn del" id="f-del">Șterge</button></div>
+</form></dialog>
+<dialog id="data" aria-labelledby="d-title"><div class="dt">
+<h2 id="d-title">Copie de rezervă</h2>
+<p>Examenele stau doar pe dispozitivul ăsta, nu pe internet. Salvează din când în când o copie, mai ales înainte să schimbi telefonul sau să ștergi datele din browser.</p>
+<p>Cu aceeași copie le muți și pe laptop.</p>
+<div class="acts"><button type="button" class="btn f" id="d-save">Salvează o copie</button><button type="button" class="btn" id="d-load">Pune o copie înapoi</button><button type="button" class="btn" id="d-close">Închide</button></div>
+<input type="file" id="d-file" accept=".txt,.json,text/plain,application/json" hidden>
+</div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), main=$('main'), pad=$('pad'), sheet=$('sheet'), toast=$('toast');
+const TABS=['zile','drum','note','plan'], COL=['#9AD0FF','#FFB59E','#FFD84D','#CDBBFF','#A5E5BE','#FFB8D9'];
+const LUNI=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+const LS=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+const ZILE=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* Dates are plain YYYY-MM-DD strings in the viewer's local calendar. */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((day(a)-day(b))/864e5);
+const unit=n=>{const r=n%100;return n===1?'zi':n===0||(r>0&&r<20)?'zile':'de zile'};
+const left=e=>diff(e.date,today());
+const inDays=n=>n===0?'azi':n===1?'mâine':n+' '+unit(n);
+const short=s=>{const d=day(s);return d.getDate()+' '+LS[d.getMonth()]};
+const long=s=>{const d=day(s);return ZILE[d.getDay()]+', '+d.getDate()+' '+LUNI[d.getMonth()]};
+
+/* Everything is kept in this browser, under KEY. The page sends it nowhere. */
+const KEY='examene.v1', KINDS=['Examen','Distribuită','Verificare pe parcurs','Proiect'];
+let list=[], phase='ok', skin=null, picking=false, tab='zile', sel=null, open=null, gid=null, editing=null, seenDay=today();
+const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b?v:null;
+/* One exam with every field of the right type, whatever a backup file holds. */
+const clean=e=>({id:typeof e?.id==='string'&&/^[\w-]{1,40}$/.test(e.id)?e.id:newId(),name:str(e?.name,80).trim(),kind:KINDS.includes(e?.kind)?e.kind:KINDS[0],
+  date:/^\d{4}-\d\d-\d\d$/.test(e?.date)?e.date:'',time:/^\d\d:\d\d$/.test(e?.time)?e.time:'',room:str(e?.room,40),prof:str(e?.prof,80),notes:str(e?.notes,2000),
+  cred:int(e?.cred,0,99),grade:int(e?.grade,1,10),past:!!e?.past,rest:!!e?.rest,color:int(e?.color,0,99)||0,created:Number(e?.created)||0,
+  tasks:(Array.isArray(e?.tasks)?e.tasks:[]).filter(t=>typeof t?.t==='string').slice(0,300).map(t=>({t:t.t.slice(0,120),d:!!t.d}))});
+const parse=s=>{const a=JSON.parse(s);return (Array.isArray(a)?a:a.examene).map(clean).filter(e=>e.name)};
+function read(){
+  const s=localStorage.getItem(KEY);if(!s)return [];
+  try{return parse(s)}catch{localStorage.setItem(KEY+'.stricat',s);return []}
+}
+const write=a=>{localStorage.setItem(KEY,JSON.stringify(a));list=a};
+const isPast=e=>!!e.past||(!!e.date&&e.date<today());
+const byDate=(a,b)=>((a.date||'9')+(a.time||'99')).localeCompare((b.date||'9')+(b.time||'99'))||(a.created||0)-(b.created||0);
+const active=()=>list.filter(e=>!isPast(e)&&e.grade==null).sort(byDate);
+const get=id=>list.find(e=>e.id===id);
+const kindOf=e=>(e.kind||'Examen')+(e.rest?', restanță':'');
+const tasksOf=e=>Array.isArray(e.tasks)?e.tasks:[];
+
+function where(e){return [e.time&&'ora '+e.time,e.room&&'sala '+e.room].filter(Boolean).join(', ')}
+function gcal(e){
+  if(!e.date)return '';
+  const z=s=>s.replaceAll('-','');let a=z(e.date),b=z(plus(e.date,1)),tz='';
+  if(e.time){const [h,m]=e.time.split(':').map(Number),d=day(e.date);d.setHours(h+2,m);
+    a+='T'+e.time.replace(':','')+'00';b=z(iso(d))+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
+    tz='&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((e.kind||'Examen')+': '+e.name)+'&dates='+a+'/'+b+tz+(e.room?'&location='+encodeURIComponent('Sala '+e.room):'');
+}
+const acts=e=>`<div class="acts"><button class="btn" data-a="edit" data-id="${esc(e.id)}">Modifică</button>${e.date?`<a class="btn" target="_blank" rel="noopener" href="${esc(gcal(e))}">Pune în Google Calendar</a>`:''}</div>`;
+
+/* ===== Interfaces. Same exams, same tabs; each one draws the first screen its own way. ===== */
+const SKINS={
+  original:['Original','Cifre uriașe, patru stiluri'],
+  caiet:['Caiet','Pix albastru și răboj'],
+  gara:['Gară','Panoul de plecări'],
+  joc:['Joc','Pixeli și un boss la final'],
+  gradina:['Grădină','Planta crește când înveți'],
+  luna:['Lună','Plină în ziua examenului'],
+  afis:['Afiș','Fiecare examen, un concert']};
+const PAL={gradina:['#FFD25E','#FFB08A','#BFE6FF','#F9C0DA','#CDEB8B','#E0D2FF'],afis:['#FF4B33','#FFD60A','#5B8CFF','#18C08F','#FF8AC4','#FF9F1C']};
+const paint=(e,k=skin)=>{const P=PAL[k]||COL;return P[(e.color|0)%P.length]};
+const share=e=>{const T=tasksOf(e);return T.length?T.filter(t=>t.d).length/T.length:0};
+const big=n=>`<b class="${n===0||n>99?'s':''}">${n===0?'Azi':n}</b>`;
+const until=n=>n?`<span>${unit(n)}<br>până la</span>`:'';
+const facts=e=>`<p class="d">${esc(kindOf(e))}, ${long(e.date)}<br><i>${esc([where(e),e.prof].filter(Boolean).join(', '))||'fără oră și sală încă'}</i></p>`;
+const extra=e=>(e.notes?`<p class="d nt">${esc(e.notes)}</p>`:'')+(e.id==='x'?'':acts(e));
+const about=e=>`<h1><span>${esc(e.name)}</span></h1>${facts(e)}${extra(e)}`;
+
+const RING='<svg class="ring" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M148 12C96 -6 26 10 11 66C-3 124 58 156 116 150C172 143 200 104 187 60C174 18 118 0 66 15"/></svg>';
+const tally=n=>{
+  if(n<1||n>70)return '';let h='';
+  for(let g=0;g*5<n;g++){
+    const k=Math.min(5,n-g*5);let p='';
+    for(let i=0;i<Math.min(k,4);i++){const x=6+i*9.5,w=((g*7+i*5)%5-2)*.8;p+=`M${x+w} ${3+(i*3+g)%4}L${x-w} ${36-(i+g)%3}`}
+    if(k===5)p+=`M1 ${31-g%3}L41 ${9+g%4}`;
+    h+=`<svg viewBox="0 0 42 40" width="42" height="40"><path d="${p}"/></svg>`;
+  }
+  return `<div class="tally" aria-hidden="true">${h}</div>`;
+};
+
+const flaps=n=>n===0?'<div class="flaps"><i class="w3">AZI</i></div>':`<div class="flaps ${n>99?'t':''}">${[...String(n).padStart(2,'0')].map(c=>`<i>${c}</i>`).join('')}<span>${unit(n)}</span></div>`;
+const stops=(e,D)=>`<ol class="route" aria-hidden="true"><li class="now"><i></i>Azi</li>${D.slice(0,5).map(x=>`<li class="${x===e?'on':''}"><i></i>${short(x.date)}</li>`).join('')}</ol>`;
+
+/* Sprites: 1 dark, 2 middle, 3 light. */
+const KID=['....1111....','...111111...','...133131...','...133331...','....1331....','.22111111...','2222111131..','.222111111..','....1111....','....1..1....','....1..1....','...11..11...'];
+const BOSS=['..1111111111....','..13333333311...','..133333333131..','..1333333331111.','..1113333331131.','..1311333113331.','..1332133123331.','..1331133113331.','..1333333333331.','..1331111111331.','..1331313131331.','..1331111111331.','..1333333333331.','..1111111111111.','....11.....11...','...111....111...'];
+const px=(S,x,y)=>{const C={1:'#0F380F',2:'#306230',3:'#C3DA3C'};let h='';S.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let k=i;while(r[k]===c)k++;if(C[c])h+=`<rect x="${x+i}" y="${y+j}" width="${k-i}" height="1" fill="${C[c]}"/>`;i=k}});return h};
+const scene=(n,boss=true)=>{
+  const x=boss?Math.round(3+(1-Math.min(n,30)/30)*46):36;let g='<rect x="0" y="33" width="88" height="1" fill="#0F380F"/>';
+  for(let i=0;i<11;i++)g+=`<rect x="${i*8}" y="35" width="7" height="3" fill="#306230"/><rect x="${i*8-4}" y="39" width="7" height="3" fill="#306230"/>`;
+  for(let i=x+15;boss&&i<66;i+=5)g+=`<rect x="${i}" y="29" width="2" height="2" fill="#0F380F"/>`;
+  const cloud=(a,b)=>`<rect x="${a}" y="${b+2}" width="12" height="2" fill="#8BAC0F"/><rect x="${a+3}" y="${b}" width="6" height="2" fill="#8BAC0F"/>`;
+  return `<svg class="scene" viewBox="0 0 88 42" aria-hidden="true">${cloud(14,5)}${cloud(44,2)}${g}<g class="hop">${px(KID,x,21)}</g>${boss?`<g class="hop b">${px(BOSS,71,17)}</g>`:''}</svg>`;
+};
+const hp=e=>{const T=tasksOf(e),k=Math.round(share(e)*8);return T.length?`<span class="hp" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i class="${i<k?'y':''}"></i>`).join('')}</span>`:'<span>0 pași</span>'};
+
+/* A pot with a plant: more leaves for more finished tasks, a flower when all are done. */
+const LEAF='M0 0C6 -17 28 -23 46 -10C34 6 14 10 0 0Z';
+const plant=(p,c='#E2703A',bloom=p>=1)=>{
+  const h=44+p*62,k=2+Math.round(p*7),top=148-h;let l='';
+  for(let i=0;i<k;i++){const y=146-(i+1)*h/(k+.6),s=(1.05-i/k*.42)*(.8+p*.25),d=i%2?-1:1;l+=`<path d="${LEAF}" transform="translate(100 ${y.toFixed(1)}) scale(${(d*s).toFixed(2)} ${s.toFixed(2)}) rotate(-14)" fill="${i%2?'#2E9B4F':'#17703A'}"/>`}
+  const f=bloom?Array.from({length:6},(_,i)=>`<ellipse cx="100" cy="${top-17}" rx="10" ry="15" fill="#FF6FA3" transform="rotate(${i*60} 100 ${top})"/>`).join('')+`<circle cx="100" cy="${top}" r="9" fill="#FFE9A8"/>`:`<path d="${LEAF}" transform="translate(100 ${top+4}) scale(.62) rotate(-62)" fill="#2E9B4F"/>`;
+  return `<g class="sway"><path d="M100 150V${top}" stroke="#17703A" stroke-width="6" stroke-linecap="round"/>${l}${f}</g><path d="M62 160H138L129 222Q128 226 124 226H76Q72 226 71 222Z" fill="${c}"/><rect x="54" y="144" width="92" height="22" rx="6" fill="${c}"/><path d="M62 166H138L137 173H63Z" fill="#00000022"/>`;
+};
+const pot=(e,w='')=>`<svg class="${w}" viewBox="${w?'40 8 120 220':'0 0 200 228'}" aria-hidden="true">${plant(share(e))}</svg>`;
+
+/* Moon: f is the lit part, 0 to 1, growing on the right side as it does before a full moon. */
+const moon=(f,cls)=>{
+  const r=100,k=Math.abs(1-2*f)*r,lit=`M0 -${r}A${r} ${r} 0 0 1 0 ${r}A${k.toFixed(1)} ${r} 0 0 ${f<.5?0:1} 0 -${r}Z`;
+  const id='m'+cls+Math.round(f*1000);
+  return `<svg class="${cls}" viewBox="-104 -104 208 208" aria-hidden="true"><circle r="100" fill="#1B3350"/><clipPath id="${id}"><path d="${lit}"/></clipPath><path d="${lit}" fill="#F5EBCB"/>${cls==='ic'?'':`<g clip-path="url(#${id})" fill="#E3D5A8"><circle cx="34" cy="-42" r="19"/><circle cx="62" cy="12" r="12"/><circle cx="20" cy="38" r="25"/><circle cx="-34" cy="-14" r="16"/><circle cx="-46" cy="44" r="11"/><circle cx="-14" cy="-68" r="9"/></g>`}</svg>`;
+};
+const full=n=>Math.max(.05,1-Math.min(n,30)/30);
+const STARS='<svg class="stars" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="#EDF2F8">'+Array.from({length:60},(_,i)=>[(i*137+29)%390,(i*89+17)%318,[.8,1.2,.7,1.7][i%4]]).filter(p=>p[0]>240||p[1]<150).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/>`).join('')+'</svg>';
+const cons=(e,D)=>{
+  const L=D.slice(0,7),w=360,s=L.length>1?(w-44)/(L.length-1):0,P=L.map((_,i)=>[L.length>1?22+i*s:22,14+(i*29+8)%44]);
+  return L.length<2?'':`<svg class="cons" viewBox="0 0 ${w} 88" aria-hidden="true"><path d="M${P.map(p=>p.join(' ')).join('L')}"/>${P.map((p,i)=>`<circle class="${L[i]===e?'on':''}" cx="${p[0]}" cy="${p[1]}" r="${L[i]===e?7:4}"/><text x="${p[0]}" y="84">${short(L[i].date)}</text>`).join('')}</svg>`;
+};
+
+const longest=s=>Math.max(5,...s.split(/\s+/).map(w=>w.length));
+const HERO={
+  caiet:(e,n)=>`<div class="num">${big(n).replace('</b>',RING+'</b>')}${until(n)}</div>${about(e)}${tally(n)}`,
+  gara:(e,n,D)=>`<p class="lab">${e===D[0]?'Următorul examen':'Examenul ales'}</p>${flaps(n)}${about(e)}${stops(e,D)}`,
+  joc:(e,n,D)=>`<div class="hud"><span>Nivelul ${D.indexOf(e)+1}</span>${hp(e)}</div>${scene(n)}<div class="num">${big(n)}${n?`<span>${unit(n)} până<br>la boss</span>`:''}</div>${about(e)}`,
+  gradina:(e,n)=>`<div class="bleed wall"><div class="num">${big(n)}${until(n)}</div>${pot(e)}</div>${about(e)}`,
+  luna:(e,n,D)=>`<div class="bleed sky">${STARS}${moon(full(n),'moon')}<div class="num">${big(n)}${until(n)}</div></div>${about(e)}${cons(e,D)}`,
+  afis:(e,n)=>{const d=day(e.date);return `<div class="bleed poster" style="--p:${paint(e,'afis')}"><div class="burst">${n?`${n}<small>${unit(n)}</small>`:'AZI'}</div><p class="pd">${d.getDate()} ${LS[d.getMonth()]}<span>${cap(ZILE[d.getDay()])}${e.time?', ora '+esc(e.time):''}</span></p><h1 style="--len:${longest(e.name)}">${esc(e.name)}</h1><p class="wh">${esc([kindOf(e),e.room&&'sala '+e.room,e.prof].filter(Boolean).join(', '))}</p></div>${extra(e)}`}
+};
+/* Before the first exam. */
+const START={
+  caiet:()=>`<div class="num" aria-hidden="true"><b>?${RING}</b></div>`,
+  gara:()=>`<div class="flaps f" aria-hidden="true" style="margin:0">${[...'LIBER'].map(c=>`<i>${c}</i>`).join('')}</div>`,
+  joc:()=>scene(30,false),
+  gradina:()=>`<svg viewBox="46 82 108 146" width="150" height="203" aria-hidden="true">${plant(0)}</svg>`,
+  afis:()=>'<div class="burst" aria-hidden="true" style="position:relative;top:0;right:0">0<small>examene</small></div>',
+  luna:()=>moon(.12,'moon').replace('class="moon"','class="moon" width="170" height="170"')
+};
+const LEFT={gradina:e=>pot(e,'ic'),luna:e=>e.date?moon(full(left(e)),'ic'):moon(0,'ic')};
+
+/* Each interface brings only its own fonts. */
+const FONTS={
+  original:'Asap+Condensed:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@700&family=Schibsted+Grotesk:wght@400;500;600;800&family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;500;600',
+  caiet:'Caveat:wght@700&family=Patrick+Hand',gara:'Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700',joc:'Jersey+10',
+  gradina:'Baloo+2:wght@400..800',luna:'Forum&family=Figtree:wght@400..700',afis:'Anton&family=Archivo:wght@400..800'};
+const got={};
+const fonts=k=>{if(got[k]||!FONTS[k])return;got[k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONTS[k]+'&display=swap';document.head.append(l)};
+
+/* The page where each person picks a look. The order differs from one device to the next. */
+const order=Object.keys(SKINS).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function vPick(){
+  const e={id:'x',name:'Analiză',kind:'Examen',date:plus(today(),9),time:'09:00',room:'A101',color:0,tasks:[{d:1},{d:1},{d:1},{d:0},{d:0}]},D=[e,{...e,id:'y',date:plus(today(),16)},{...e,id:'z',date:plus(today(),23)}];
+  return `<div class="w pk"><h1>Alege-ți interfața</h1><p>O poți schimba oricând. Examenele rămân aceleași.</p><div class="pg">${order.map(k=>`<div class="pt ${k===skin?'on':''}"><div class="pvb" aria-hidden="true"><div class="pv" data-skin="${k}" data-tab="zile"><div class="w zi"><div>${heroOf(k,e,D).replaceAll('h1','h2')}</div></div></div></div><button data-a="skinset" data-k="${k}"><strong>${SKINS[k][0]}</strong><small>${SKINS[k][1]}</small></button></div>`).join('')}<div class="pt"><div class="pvb" aria-hidden="true"><div class="mix"></div></div><button data-a="skinset" data-k="${order.filter(k=>k!==skin)[0]}"><strong>Surpriză</strong><small>Aplicația alege în locul tău</small></button></div></div>${skin?'<div class="acts" style="margin-top:24px"><button class="btn" data-a="skinback">Înapoi</button></div>':''}</div>`;
+}
+const fit=()=>document.querySelectorAll('.pvb').forEach(b=>b.style.setProperty('--k',(b.clientWidth/390).toFixed(4)));
+addEventListener('resize',fit);
+
+/* The countdown of the original interface, then the one that this person chose. */
+function heroOf(k,s,D){
+  const n=left(s);if(HERO[k])return HERO[k](s,n,D);
+  const last=left(D[D.length-1]), total=last<=70?last:n<=70?n:0, on={};
+  D.forEach(e=>{const k=left(e);on[k]=on[k]||e.id===s.id});
+  let dots='';for(let i=1;i<=total;i++)dots+=`<span><i class="${i in on?'x'+(on[i]?' o':''):i<=n?'r':''}">${i in on?day(plus(today(),i)).getDate():''}</i></span>`;
+  return `<div class="num">${big(n)}${until(n)}</div>${about(s)}${dots?`<div class="dots" aria-hidden="true">${dots}</div>`:''}`;
+}
+
+function vZile(){
+  const A=active(), D=A.filter(e=>e.date), s=D.find(e=>e.id===sel)||D[0];
+  let hero;
+  if(!s) hero=`<div><h1 style="margin-top:8px;font-size:clamp(60px,18vw,96px);line-height:.9">${A.length?'Când e primul examen?':'Nimic de dat acum'}</h1><p class="d" style="margin-top:14px">${A.length?'Alege o materie și pune-i data. Numărătoarea pornește singură.':'Adaugă un examen cu butonul plus.'}</p></div>`;
+  else hero=`<div>${heroOf(skin,s,D)}</div>`;
+  const rows=A.map(e=>e.date?`<button data-a="sel" data-id="${esc(e.id)}" aria-pressed="${e===s}"${skin==='afis'?` style="--p:${paint(e)}"`:''}>${LEFT[skin]?.(e)||''}<b>${short(e.date)}</b><span>${esc(e.name)}</span><em>${inDays(left(e))}</em></button>`
+    :`<button data-a="date" data-id="${esc(e.id)}">${LEFT[skin]?.(e)||''}<b>–</b><span>${esc(e.name)}</span><em class="u">Pune data</em></button>`).join('');
+  return `<div class="w zi">${hero}<div class="rows"${s?'':' style="margin-top:28px"'}>${rows}</div></div>`;
+}
+
+function vDrum(){
+  const A=active(), D=A.filter(e=>e.date), U=A.filter(e=>!e.date), t=today();let prev=t, h='';
+  D.forEach((e,i)=>{
+    const g=diff(e.date,prev)-1;
+    if(g>0){
+      let tk='';if(g<=8)for(let k=1;k<=g;k++){const d=day(plus(prev,k));tk+=`<span class="${d.getDay()%6?'':'we'}">${d.getDate()}</span>`}
+      h+=`<div class="st"><div class="${tk?'tk':''}">${tk}</div><div class="gap ${tk?'':'l'}"><span><b>${g} ${unit(g)} ${g===1?'liberă':'libere'}</b> pentru ${esc(e.name)}</span></div></div>`;
+    }else if(i)h+=`<div class="st"><div></div><div class="gap"><b>${g<0?'În aceeași zi':'A doua zi, fără pauză'}</b></div></div>`;
+    const d=day(e.date), o=open===e.id||(open===null&&i===0);
+    const f=[['Mai sunt',cap(inDays(left(e)))],['Sala',e.room],['Profesorul',e.prof],['Credite',e.cred]].filter(x=>x[1]);
+    h+=`<div class="st"><div><b>${d.getDate()}</b>${LS[d.getMonth()]}</div><div class="ex ${o?'o':''}"><button data-a="open" data-id="${esc(e.id)}" aria-expanded="${o}"><strong>${esc(e.name)}</strong><span>${esc(kindOf(e))}, ${ZILE[d.getDay()]}${e.time?', ora '+esc(e.time):''}</span></button>
+    ${o?`<div class="more"><dl>${f.map(x=>`<div><dt>${x[0]==='Mai sunt'&&left(e)<2?'Când':x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${e.notes?`<p>${esc(e.notes)}</p>`:''}${acts(e)}</div>`:''}</div></div>`;
+    prev=e.date;
+  });
+  const n=day(t);
+  return `<div class="w dr"><h1>Drumul sesiunii</h1><div class="st" style="margin-top:18px"><div><b>${n.getDate()}</b>${LS[n.getMonth()]}</div><div class="gap l" style="min-height:52px">${D.length?'<b>Azi</b>':'<span><b>Azi.</b> Pune data la un examen și drumul se desenează de aici.</span>'}</div></div>${h}
+  ${U.length?`<section class="und"><h2>Fără dată încă</h2>${U.map(e=>`<button data-a="date" data-id="${esc(e.id)}"><span>${esc(e.name)}</span><em>Pune data</em></button>`).join('')}</section>`:''}</div>`;
+}
+
+const numRo=x=>x.toFixed(2).replace('.',',');
+function vNote(){
+  const P=list.filter(isPast).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.created||0)-(b.created||0)), O=list.filter(e=>!isPast(e)).sort(byDate), S=O.filter(e=>!e.rest), X=O.filter(e=>e.rest);
+  const G=list.filter(e=>e.grade>=5), R=list.filter(e=>e.grade!=null?e.grade<5:e.rest&&!isPast(e)).length;
+  const w=G.length&&G.every(e=>e.cred>0), sum=G.reduce((a,e)=>a+e.grade*(w?e.cred:1),0), tot=G.reduce((a,e)=>a+(w?+e.cred:1),0);
+  const row=e=>`<tr><th scope="row"><button data-a="edit" data-id="${esc(e.id)}">${esc(e.name)}<small>${esc(e.kind||'Examen')}</small></button></th><td>${e.date?short(e.date)+(e.time&&!isPast(e)?'<br>'+esc(e.time):''):`<span style="color:var(--dim)">${isPast(e)?'–':'fără dată'}</span>`}</td><td><button class="g ${e.grade==null?'n':''}" data-a="grade" data-id="${esc(e.id)}" aria-pressed="${gid===e.id}" aria-label="Nota la ${esc(e.name)}: ${e.grade??'nepusă'}">${e.grade??'–'}</button></td></tr>`;
+  const tb=(t,L,none)=>`<section><h2>${t}</h2>${L.length?`<table><thead><tr><th scope="col">Materia</th><th scope="col">Data</th><th scope="col">Nota</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`:`<p>${none}</p>`}</section>`;
+  return `<header class="nh"><div class="w"><div><h1>Carnet de note</h1><p>${R?R+(R===1?' restanță':' restanțe'):'Apasă pe o notă ca s-o schimbi'}</p></div><div><b>${tot?numRo(sum/tot):'–'}</b><p>${G.length?(w?'media cu credite, ':'media din ')+G.length+(G.length===1?' notă':' note'):'nicio notă'}</p></div></div></header>
+  <div class="w ng">${tb('Sesiunea asta',S,'Nimic de dat acum.')}${X.length?tb('Restanțe',X):''}${tb('Date deja',P,'Aici ajung examenele după ce trece data lor.')}</div>`;
+}
+function vPad(){
+  const e=!picking&&tab==='note'&&gid&&get(gid);pad.hidden=!e;if(!e)return;
+  pad.innerHTML=`Ce notă ai luat la <strong>${esc(e.name)}</strong>?<div>${[4,5,6,7,8,9,10].map(n=>`<button type="button" data-a="setg" data-n="${n}" aria-pressed="${e.grade===n}">${n}</button>`).join('')}</div>`;
+}
+
+function vPlan(){
+  const A=active(), all=A.flatMap(tasksOf), nx=A.find(e=>tasksOf(e).some(t=>!t.d));
+  if(!A.length)return `<div class="w empty"><h1>Nimic de învățat acum</h1><button class="btn f" data-a="new">Adaugă un examen</button></div>`;
+  const done=all.filter(t=>t.d).length;
+  return `<div class="w pl"><h1>${all.length?`${done} din ${all.length}<br>lucruri gata`:'Ce ai de învățat?'}</h1><p>${nx?`Urmează: <strong>${esc(tasksOf(nx).find(t=>!t.d).t)}</strong> la ${esc(nx.name)}`:all.length?'Ai terminat tot ce ți-ai propus.':'Deschide o materie și scrie primul lucru de făcut.'}</p>
+  <div class="cards">${A.map((e,i)=>{
+    const T=tasksOf(e), o=open===e.id||(open===null&&i===0);
+    return `<section class="card" style="--c:${paint(e)}"><button data-a="open" data-id="${esc(e.id)}" aria-expanded="${o}"><span><strong>${esc(e.name)}</strong>${e.rest?'Restanță, ':''}${e.date?short(e.date)+', '+inDays(left(e)):'fără dată încă'}</span><b>${T.filter(t=>t.d).length}/${T.length}</b></button>
+    ${T.length?`<div class="bar" aria-hidden="true">${T.map(t=>`<i class="${t.d?'y':''}"></i>`).join('')}</div>`:''}
+    ${o?`<div class="tasks">${T.map((t,k)=>`<div class="task"><label><input type="checkbox" id="t-${esc(e.id)}-${k}" data-a="tick" data-id="${esc(e.id)}" data-k="${k}" ${t.d?'checked':''}><span>${esc(t.t)}</span></label><button class="x" data-a="rm" data-id="${esc(e.id)}" data-k="${k}" aria-label="Șterge: ${esc(t.t)}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>`).join('')}
+    <form data-id="${esc(e.id)}"><input id="n-${esc(e.id)}" maxlength="120" autocomplete="off" aria-label="Un lucru nou la ${esc(e.name)}" placeholder="Capitol, subiecte, proiect"><button class="btn">Adaugă</button></form>
+    <button class="ed" data-a="edit" data-id="${esc(e.id)}">Modifică examenul</button></div>`:''}</section>`}).join('')}</div></div>`;
+}
+
+/* iPhones clear a site's data after a week without a visit, unless it sits on the Home Screen. */
+const ua=navigator.userAgent, ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const inApp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat/i.test(ua);
+const tip=installed?'':inApp?`Ai deschis linkul din altă aplicație. Deschide-l în ${ios?'Safari':'Chrome'}, din meniul paginii, ca să-ți găsești examenele și data viitoare.`
+  :ios?'<strong>Pe iPhone, pune întâi aplicația pe ecranul principal.</strong> Apasă butonul de partajare, apoi „Adaugă la ecranul principal” (Add to Home Screen), și deschide-o de acolo. Altfel browserul îți poate șterge examenele dacă nu intri o săptămână.':'';
+const foot=()=>`<footer class="w ft"><div><button data-a="skin">Schimbă interfața</button><button data-a="data">Copie de rezervă</button></div><p>${ios&&!installed?'Pe iPhone, browserul poate șterge examenele dacă nu intri o săptămână.':'Examenele stau doar pe dispozitivul ăsta.'}</p></footer>`;
+
+let drawn='';
+function render(){
+  const pick=picking||!skin&&phase==='ok', B=document.body;B.dataset.tab=tab;B.dataset.skin=pick?'pick':skin||'original';document.querySelector('nav').hidden=pick;
+  if(pick)Object.keys(SKINS).forEach(fonts);else fonts(skin||'original');
+  const cs=getComputedStyle(B);document.querySelector('[name=theme-color]').content=(tab==='note'&&!pick&&cs.getPropertyValue('--hd')||cs.getPropertyValue('--bar')||cs.getPropertyValue('--bg')).trim();
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  let h;
+  if(phase==='fail')h='<div class="w empty"><h1>Nu pot salva aici</h1><p>Browserul nu lasă pagina să țină date. Deschide linkul în Chrome sau Safari, într-o fereastră obișnuită, nu privată.</p></div>';
+  else if(pick)h=vPick();
+  else if(!list.length)h=`<div class="w empty">${START[skin]?.()||''}<h1>Niciun examen încă</h1>${tip?`<p class="tip">${tip}</p>`:''}<p>Pune materia acum. Data, ora și sala le poți completa când le afli.</p><div class="acts"><button class="btn f" data-a="new">Adaugă primul examen</button><button class="btn" data-a="data">Am o copie de rezervă</button></div><p class="sm">Ce scrii rămâne doar pe dispozitivul tău. Nu-ți trebuie cont și nu vede nimeni altcineva.</p><button data-a="skin" class="lk">Schimbă interfața</button></div>`;
+  else h={zile:vZile,drum:vDrum,note:vNote,plan:vPlan}[tab]()+foot();
+  if(h!==drawn){
+    /* Keep focus and half-typed text in task fields across a redraw. */
+    const f=document.activeElement, key=f&&main.contains(f)?(f.id?'#'+CSS.escape(f.id):f.dataset.a?`[data-a="${f.dataset.a}"][data-id="${CSS.escape(f.dataset.id||'')}"]`:''):'';
+    const typed={};main.querySelectorAll('form input').forEach(i=>typed[i.id]=i.value);
+    main.innerHTML=h;drawn=h;if(pick)fit();
+    for(const id in typed)if($(id))$(id).value=typed[id];
+    if(key)main.querySelector(key)?.focus({preventScroll:true});
+  }
+  vPad();
+}
+
+const NOPE='Nu s-a salvat. Browserul nu lasă pagina să țină date sau nu mai are loc.';
+/* Read again before each write, so that two open tabs don't undo each other. */
+function save(id,patch,how='update'){
+  try{
+    const cur=read();
+    write(how==='delete'?cur.filter(e=>e.id!==id):how==='set'?[...cur.filter(e=>e.id!==id),clean({...patch,id})]:cur.map(e=>e.id===id?{...e,...patch}:e));
+    if(how==='set')navigator.storage?.persist?.().catch(()=>{});
+  }catch{say(NOPE)}
+  render();
+}
+let tt;
+function say(msg,label,fn){
+  /* An open dialog covers the rest of the page, so the message goes inside it. */
+  (document.querySelector('dialog[open]')||document.body).append(toast);
+  clearTimeout(tt);toast.textContent=msg;toast.hidden=false;
+  if(label){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{toast.hidden=true;fn()};toast.append(b)}
+  tt=setTimeout(()=>toast.hidden=true,label?8000:5000);
+}
+
+const F=['name','date','time','room','cred','prof','notes'];
+function edit(id,focus){
+  if(phase!=='ok'){say(NOPE);return}
+  const e=id?get(id):{};if(!e)return;editing=id||null;
+  F.forEach(k=>$('f-'+k).value=e[k]??'');$('f-past').checked=!!e.past;$('f-rest').checked=!!e.rest;
+  const r=[...document.querySelectorAll('[name=kind]')];(r.find(x=>x.value===e.kind)||r[0]).checked=true;
+  $('f-title').textContent=id?'Modifică examenul':'Examen nou';$('f-del').hidden=!id;
+  sheet.showModal();$(focus||'f-name').focus();
+}
+$('form').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const v=Object.fromEntries(F.map(k=>[k,$('f-'+k).value.trim()]));
+  if(!v.name){say('Scrie numele materiei.');$('f-name').focus();return}
+  if($('f-date').validity.badInput){say('Data nu e completă.');$('f-date').focus();return}
+  v.cred=/^\d+$/.test(v.cred)?+v.cred:null;v.past=$('f-past').checked;v.rest=$('f-rest').checked;v.kind=document.querySelector('[name=kind]:checked').value;
+  sheet.close();
+  if(editing){save(editing,v)}
+  else{const id=newId();if(v.date)sel=id;open=id;save(id,{...v,grade:null,tasks:[],created:Date.now(),color:list.length%COL.length},'set')}
+});
+$('f-cancel').onclick=()=>sheet.close();
+$('f-del').onclick=()=>{const {id,...e}=get(editing);sheet.close();save(id,{},'delete');say('Am șters '+e.name+'.','Anulează',()=>save(id,e,'set'))};
+$('add').onclick=()=>edit();
+
+const box=$('data');
+const download=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('d-close').onclick=()=>box.close();
+$('d-load').onclick=()=>$('d-file').click();
+$('d-save').onclick=async()=>{
+  const f=new File([JSON.stringify({examene:list},null,1)],'examene-'+today()+'.txt',{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){
+    try{await navigator.share({files:[f]})}catch(err){if(err.name!=='AbortError')download(f)}
+  }else download(f);
+};
+$('d-file').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  let add=[];try{add=parse(await f.text())}catch{}
+  if(!add.length){say('Fișierul ăsta nu e o copie făcută din aplicație.');return}
+  const old=list, ids=new Set(add.map(e=>e.id));
+  try{write([...read().filter(e=>!ids.has(e.id)),...add])}catch{say(NOPE);return}
+  box.close();render();
+  say(add.length===1?'Am pus înapoi un examen.':`Am pus înapoi ${add.length} ${unit(add.length)==='de zile'?'de examene':'examene'}.`,'Anulează',()=>{try{write(old)}catch{say(NOPE)}render()});
+};
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b||b.type==='checkbox')return;
+  const {a,id,k,n}=b.dataset,e=id&&get(id);
+  if(a==='new')edit();
+  else if(a==='skin'){picking=true;gid=null;render();main.scrollTop=0}
+  else if(a==='skinback'){picking=false;render();main.scrollTop=0}
+  else if(a==='skinset'){const first=!skin;skin=b.dataset.k;picking=false;try{localStorage.setItem('examene.skin',skin)}catch{}render();main.scrollTop=0;if(first&&list.length)say('Gata. O schimbi oricând, jos în pagină.')}
+  else if(a==='data'){$('d-save').disabled=!list.length;box.showModal()}
+  else if(a==='edit')edit(id);
+  else if(a==='date')edit(id,'f-date');
+  else if(a==='sel'){sel=id;render();main.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  else if(a==='open'){open=b.getAttribute('aria-expanded')==='true'?'':id;render()}
+  else if(a==='grade'){gid=gid===id?null:id;render();if(gid)main.querySelector(`[data-a=grade][data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'})}
+  else if(a==='setg'){const g=get(gid);if(g)save(gid,{grade:g.grade===+n?null:+n})}
+  else if(a==='rm'&&e){const old=tasksOf(e);save(id,{tasks:old.filter((_,i)=>i!==+k)});say('Am șters „'+old[k].t+'”.','Anulează',()=>save(id,{tasks:old}))}
+});
+main.addEventListener('change',ev=>{const {a,id,k}=ev.target.dataset;if(a==='tick')save(id,{tasks:tasksOf(get(id)).map((t,i)=>i===+k?{...t,d:ev.target.checked}:t)})});
+main.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.dataset.id,i=$('n-'+id),t=i.value.trim();if(!t)return;i.value='';open=id;save(id,{tasks:[...tasksOf(get(id)),{t,d:false}]});$('n-'+id)?.focus()});
+
+const route=()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==tab){tab=h;gid=null;try{localStorage.setItem('examene.tab',h)}catch{}render();main.scrollTop=0}};
+addEventListener('hashchange',route);
+setInterval(()=>{if(today()!==seenDay){seenDay=today();render()}},30000);
+
+addEventListener('storage',ev=>{if(ev.key===KEY||ev.key===null){try{list=read()}catch{}render()}});
+try{
+  localStorage.setItem(KEY+'.test','1');localStorage.removeItem(KEY+'.test');
+  list=read();tab=localStorage.getItem('examene.tab')||tab;skin=localStorage.getItem('examene.skin');if(!SKINS[skin])skin=null;
+}catch{phase='fail'}
+if(!TABS.includes(tab))tab='zile';
+render();route();
+try{if(/^https?:$/.test(location.protocol))navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
+}
+</script>
+</body>
+</html>
